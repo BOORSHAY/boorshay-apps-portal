@@ -7,7 +7,7 @@ import { Turnstile } from "@marsidev/react-turnstile";
 declare global {
   interface Window {
     AndroidCaptcha?: {
-      onToken: (token: string) => void;
+      postMessage: (token: string) => void;
     };
   }
 }
