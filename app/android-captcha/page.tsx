@@ -41,7 +41,7 @@ export default function AndroidCaptchaPage() {
         onSuccess={(token) => {
           setMessage("CAPTCHA completed.");
 
-          window.AndroidCaptcha?.onToken(token);
+          window.AndroidCaptcha?.postMessage(token);
         }}
         onError={() => {
           setMessage("CAPTCHA error. Please try again.");
