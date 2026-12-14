@@ -2,6 +2,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { createClient } from "@/lib/supabase/client";
@@ -124,6 +125,19 @@ export default function LoginPage() {
           style={inputStyle}
           placeholder="Enter your password"
         />
+
+        <div style={{ textAlign: "right", marginTop: "-8px", marginBottom: "18px" }}>
+          <Link
+            href={`/forgot-password${isOwnerLogin ? "?role=owner" : ""}`}
+            style={{
+              color: "#2563eb",
+              textDecoration: "none",
+              fontSize: "14px"
+            }}
+          >
+            Forgot Password?
+          </Link>
+        </div>
 
         <div style={{ marginTop: "10px", marginBottom: "18px" }}>
           <Turnstile
