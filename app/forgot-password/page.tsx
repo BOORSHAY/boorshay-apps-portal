@@ -1,9 +1,10 @@
 
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Turnstile } from "@marsidev/react-turnstile";
 import { createClient } from "@/lib/supabase/client";
 
 export default function ForgotPasswordPage() {
@@ -21,11 +22,22 @@ function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+
+  const turnstileRef = useRef<any>(null);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setMessage("");
+
+    if (!captchaToken) {
+      setMessage("Please complete the security verification.");
+      return;
+    }
+
     setLoading(true);
+
+    const currentCaptchaToken = captchaToken;
 
     try {
       const supabase = createClient();
@@ -34,6 +46,7 @@ function ForgotPasswordForm() {
         email.trim(),
         {
           redirectTo: `${window.location.origin}/reset-password`,
+          captchaToken: currentCaptchaToken,
         }
       );
 
@@ -48,6 +61,8 @@ function ForgotPasswordForm() {
       setMessage("Request failed. Please try again.");
     } finally {
       setLoading(false);
+      setCaptchaToken("");
+      turnstileRef.current?.reset();
     }
   }
 
@@ -97,9 +112,19 @@ function ForgotPasswordForm() {
           }}
         />
 
+        <div style={{ marginBottom: "18px" }}>
+          <Turnstile
+            ref={turnstileRef}
+            siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+            onSuccess={(token) => setCaptchaToken(token)}
+            onExpire={() => setCaptchaToken("")}
+            onError={() => setCaptchaToken("")}
+          />
+        </div>
+
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || !captchaToken}
           style={{
             width: "100%",
             padding: "14px",
@@ -107,8 +132,8 @@ function ForgotPasswordForm() {
             color: "white",
             border: "none",
             borderRadius: "8px",
-            cursor: loading ? "not-allowed" : "pointer",
-            opacity: loading ? 0.6 : 1
+            cursor: loading || !captchaToken ? "not-allowed" : "pointer",
+            opacity: loading || !captchaToken ? 0.6 : 1
           }}
         >
           {loading ? "Please wait..." : "Send Reset Link"}
