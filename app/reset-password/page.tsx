@@ -15,21 +15,52 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [recoveryReady, setRecoveryReady] = useState(false);
 
-  useEffect(() => {
-    const supabase = createClient();
+ 
+useEffect(() => {
+  const supabase = createClient();
+  let active = true;
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY" && session) {
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY" && session) {
+      setRecoveryReady(true);
+    }
+  });
+
+  async function checkRecoverySession() {
+    try {
+      const url = new URL(window.location.href);
+
+      const hashParams = new URLSearchParams(
+        url.hash.replace(/^#/, "")
+      );
+
+      const isRecoveryUrl =
+        url.searchParams.has("code") ||
+        url.searchParams.get("type") === "recovery" ||
+        hashParams.get("type") === "recovery";
+
+      if (!isRecoveryUrl) return;
+
+      const { data, error } = await supabase.auth.getSession();
+
+      if (active && !error && data.session) {
         setRecoveryReady(true);
       }
-    });
+    } catch (error) {
+      console.error("Recovery session check failed:", error);
+    }
+  }
 
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, []);
+  checkRecoverySession();
+
+  return () => {
+    active = false;
+    subscription.unsubscribe();
+  };
+}, []);
+
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
