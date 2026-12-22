@@ -603,6 +603,32 @@ async function rejectPayment(paymentId: string) {
                   )}
                 </div>
 
+{shop.status === "approved" && !license && (
+  <div style={panelBoxStyle}>
+    <h3 style={sectionTitleStyle}>
+      Create Trial License
+    </h3>
+
+    <p style={{ marginBottom: "12px" }}>
+      Fixed Trial: 7 Days | 1 Admin Device | 5 Cashier Devices
+    </p>
+
+    <button
+      type="button"
+      disabled={busyId === shop.id}
+      onClick={() => createTrialLicense(shop.id)}
+      style={{
+        ...buttonStyle,
+        background: "#167a45"
+      }}
+    >
+      {busyId === shop.id
+        ? "Please wait..."
+        : "Create 7-Day Trial"}
+    </button>
+  </div>
+)}
+
                 {shop.status === "approved" && (
                   <div style={panelBoxStyle}>
                     <h3 style={sectionTitleStyle}>
