@@ -305,6 +305,39 @@ async function rejectPayment(paymentId: string) {
   setBusyId("");
 }
 
+  async function createTrialLicense(shopId: string) {
+    const confirmed = window.confirm(
+      "Create a fixed 7-day Trial License with 1 Admin and 5 Cashier devices?"
+    );
+
+    if (!confirmed) return;
+
+    setBusyId(shopId);
+    setMessage("");
+
+    const supabase = createClient();
+
+    const { data, error } = await supabase.rpc(
+      "owner_create_trial_license",
+      {
+        p_shop_id: shopId,
+      }
+    );
+
+    if (error) {
+      setMessage("Trial License creation failed: " + error.message);
+    } else {
+      setMessage(
+        "7-day Trial License created successfully. Expiry: " +
+        formatDate(data.expires_at)
+      );
+
+      await loadOwnerPanel(false);
+    }
+
+    setBusyId("");
+  }
+
 // IS FUNCTION KE BAAD AAPKA PURANA CODE JAISE KA TAISA RAHEGA
 
   async function activatePaidLicense(
